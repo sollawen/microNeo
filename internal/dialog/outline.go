@@ -140,7 +140,8 @@ func (o *OutlineDialog) display(area Rect) {
 
 // handleEvent processes keyboard and mouse events. Up/Down and wheel move the
 // selection with wrap-around; left click moves the selection to the row under
-// the pointer (dialog stays open, Enter still confirms); Enter/Esc close the
+// the pointer (dialog stays open, Enter still confirms); left click strictly
+// outside the frame border closes the dialog like Esc; Enter/Esc close the
 // container first then callback; other events are swallowed (modal).
 func (o *OutlineDialog) handleEvent(event tcell.Event) {
 	switch ev := event.(type) {
@@ -177,12 +178,22 @@ func (o *OutlineDialog) handleEvent(event tcell.Event) {
 		switch {
 		case btns&tcell.Button1 != 0:
 			idx, ok := o.rowAt(mx, my)
-			if !ok {
+			if ok {
+				o.selected = idx
+				o.ensureVisible()
+				screen.Redraw()
 				return
 			}
-			o.selected = idx
-			o.ensureVisible()
-			screen.Redraw()
+			// 点击落在边框外侧（外框矩形之外）→ 视同 Esc
+			outside := mx < TheFloatFrame.fx || mx >= TheFloatFrame.fx+TheFloatFrame.outerW ||
+				my < TheFloatFrame.fy || my >= TheFloatFrame.fy+TheFloatFrame.outerH
+			if outside {
+				onSelect := o.onSelect
+				TheFloatFrame.Close()
+				if onSelect != nil {
+					onSelect(nil)
+				}
+			}
 		case btns&tcell.WheelUp != 0 && inArea:
 			o.moveSelection(-1)
 		case btns&tcell.WheelDown != 0 && inArea:
