@@ -62,9 +62,11 @@ func (h *BufPane) observeEditModeToggle(event tcell.Event) {
 			w.SetEditMode(true)
 		}
 	case *tcell.EventMouse:
-		// 排除滚轮：只有真实点击/拖拽才进入编辑模式
+		// 排除滚轮和内容区外的点击：只有 pane 内容区的真实点击/拖拽才进入编辑模式
+		_, my := e.Position()
 		if e.Buttons() != tcell.ButtonNone &&
-			e.Buttons()&(tcell.WheelUp|tcell.WheelDown|tcell.WheelLeft|tcell.WheelRight) == 0 {
+			e.Buttons()&(tcell.WheelUp|tcell.WheelDown|tcell.WheelLeft|tcell.WheelRight) == 0 &&
+			my >= h.BufView().Y && my < h.BufView().Y+h.BufView().Height {
 			w.SetEditMode(true)
 		}
 	}

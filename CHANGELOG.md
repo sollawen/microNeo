@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The outline dialog now closes when you left-click anywhere outside it, behaving exactly like pressing `Esc`. Clicks on the dialog itself (border, blank area below entries, the `▲▼` indicator column) keep it open.
 
+**Fixed**
+
+- Clicking the status line or the message bar no longer switches a Markdown buffer from reading mode to edit mode.
+
 ## [1.1.32] - 2026-11-19
 
 **Added**
