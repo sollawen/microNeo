@@ -117,6 +117,7 @@ you can use `Ctrl-n` and `Ctrl-p` to cycle through matches.
 | Ctrl-g    | Open help file                                                                        |
 | Ctrl-h    | Backspace (old terminals do not support the backspace key and use Ctrl+H instead)     |
 | Ctrl-r    | Toggle the line number ruler                                                          |
+| Shift-MouseLeft   | Select from the cursor (or the fixed end of the current selection) to the clicked location    |
 
 ### Emacs style actions
 

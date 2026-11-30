@@ -148,6 +148,59 @@ func (h *BufPane) MouseRelease(e *tcell.EventMouse) bool {
 	return true
 }
 
+// MouseShiftClick is bound to Shift-MouseLeft. With no selection, or with a
+// selection anchored on one of its ends, it selects from the anchor to the
+// click position. With multiple cursors, or with a selection left without an
+// anchor (left behind by Ctrl+A or TextFilterCmd), it is a plain click:
+// MousePress handles it with the exact click semantics.
+func (h *BufPane) MouseShiftClick(e *tcell.EventMouse) bool {
+	mx, my := e.Position()
+	// ignore click on the status line, same as MousePress; check it before
+	// any branch so no path touches the click sequence state
+	if my >= h.BufView().Y+h.BufView().Height {
+		return false
+	}
+
+	// drag, keyboard and double/triple click selections all keep their
+	// anchor on one of the selection ends; a selection without such an
+	// anchor was left behind by Ctrl+A or TextFilterCmd
+	hasAnchor := h.Cursor.OrigSelection[0] == h.Cursor.CurSelection[0] ||
+		h.Cursor.OrigSelection[0] == h.Cursor.CurSelection[1]
+
+	// plain click: collapse multiple cursors and drop the selection,
+	// reusing MousePress for the exact click semantics
+	if h.Buf.NumCursors() > 1 || (h.Cursor.HasSelection() && !hasAnchor) {
+		// zero the click time so MousePress always takes the
+		// single-click branch, and again after it so the next
+		// click starts a fresh sequence
+		h.lastClickTime = time.Time{}
+		r := h.MousePress(e)
+		h.lastClickTime = time.Time{}
+		return r
+	}
+
+	mouseLoc := h.LocFromVisual(buffer.Loc{mx, my})
+
+	// extend the selection from the anchor to the click position;
+	// the anchor is the cursor itself when nothing is selected
+	if !h.Cursor.HasSelection() {
+		h.Cursor.OrigSelection[0] = h.Cursor.Loc
+	}
+	h.Cursor.Loc = mouseLoc
+	h.Cursor.SelectTo(mouseLoc)
+
+	// break any pending double/triple click sequence: the next click
+	// must be judged as a fresh single click
+	h.DoubleClick = false
+	h.TripleClick = false
+	h.lastClickTime = time.Time{}
+	h.lastLoc = mouseLoc
+
+	h.Cursor.StoreVisualX()
+	h.Relocate()
+	return true
+}
+
 // ScrollUpAction scrolls the view up
 func (h *BufPane) ScrollUpAction() bool {
 	h.ScrollUp(util.IntOpt(h.Buf.Settings["scrollspeed"]))

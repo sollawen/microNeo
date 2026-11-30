@@ -361,6 +361,7 @@ MousePress
 MouseDrag
 MouseRelease
 MouseMultiCursor
+MouseShiftClick
 ```
 
 Here is the list of all possible keys you can bind:
@@ -511,6 +512,11 @@ MouseWheelLeft
 MouseWheelRight
 ```
 
+Mouse 事件名前面也可以加 `Ctrl-`、`Shift-`、`Alt-` 前缀和修饰键组合，例如 `Shift-MouseLeft`、`Shift-MouseLeftRelease`。
+
+按住 Shift 点击鼠标左键（`Shift-MouseLeft`，默认绑定 `MouseShiftClick`）会把光标（或已有选区的固定端）到点击处之间的内容选中。
+选完之后继续按住 Shift 拖动鼠标不会改动选区，因为 `Shift-MouseLeftDrag` 默认没有绑定；松开 Shift 再拖则和普通拖选一样。
+
 ## Key sequences
 
 Key sequences can be bound by specifying valid keys one after another in brackets, such
@@ -626,7 +632,9 @@ conventions for text editing defaults.
     "MouseLeftDrag":    "MouseDrag",
     "MouseLeftRelease": "MouseRelease",
     "MouseMiddle":      "PastePrimary",
-    "Ctrl-MouseLeft":   "MouseMultiCursor",
+    "Ctrl-MouseLeft":         "MouseMultiCursor",
+    "Shift-MouseLeft":        "MouseShiftClick",
+    "Shift-MouseLeftRelease": "MouseRelease",
 
     // Multi-cursor bindings
     "Alt-n":        "SpawnMultiCursor",

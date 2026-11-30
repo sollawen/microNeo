@@ -100,7 +100,9 @@ var bufdefaults = map[string]string{
 	"MouseLeftDrag":    "MouseDrag",
 	"MouseLeftRelease": "MouseRelease",
 	"MouseMiddle":      "PastePrimary",
-	"Ctrl-MouseLeft":   "MouseMultiCursor",
+	"Ctrl-MouseLeft":         "MouseMultiCursor",
+	"Shift-MouseLeft":        "MouseShiftClick",
+	"Shift-MouseLeftRelease": "MouseRelease",
 
 	"Alt-n":        "SpawnMultiCursor",
 	"Alt-m":        "SpawnMultiCursorSelect",

@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 **Added**
 
 - The outline dialog now closes when you left-click anywhere outside it, behaving exactly like pressing `Esc`. Clicks on the dialog itself (border, blank area below entries, the `▲▼` indicator column) keep it open.
+- Shift+left click extends the selection from the cursor (or from the fixed end of the current selection) to the clicked position, in either direction. With multiple cursors, or with a selection that has no usable anchor (left behind by `Ctrl+A` on a previously edited buffer or by `textfilter`), a shift-click acts as a plain click. Right after opening a file, `Ctrl+A` followed by a shift-click narrows the selection from the top of the file to the clicked position.
+	- Your terminal must pass Shift through with mouse events; many terminals instead use Shift+click to extend their own selection. Ghostty: set `mouse-shift-capture = true` in its config (default `false` keeps Shift for itself). WezTerm: change `bypass_mouse_reporting_modifiers` from its default `SHIFT` to something else (e.g. `ALT`). kitty: remove or override its default `start_simple_selection_grabbed shift+left press grabbed` mouse map. iTerm2: works as long as the profile's "Enable mouse reporting" (Settings → Profiles → Terminal) is on. Alacritty: works by default. VTE-based terminals (GNOME Terminal, etc.) and Windows Terminal hardcode Shift+click as a local selection, so it cannot reach the application.
 
 **Fixed**
 
